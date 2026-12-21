@@ -13,7 +13,7 @@ class Sandbox {
 
   warm() {
     if (this.w) return this.readyP!;
-    this.w = new Worker(this.url);
+    this.w = new Worker(this.url, { type: 'module' });
     this.readyP = this.waitsForReady
       ? new Promise((res, rej) => {
           const w = this.w!;

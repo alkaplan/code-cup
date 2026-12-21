@@ -1,4 +1,5 @@
-importScripts('https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js');
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const { loadPyodide } = await import(PYODIDE + 'pyodide.mjs');
 const HARNESS = `
 import json, traceback, sys, io
 
@@ -54,7 +55,7 @@ def __codecup_err(e):
     return ("Line %d: " % line if line else "") + msg
 `;
 const ready = (async () => {
-  const py = await loadPyodide();
+  const py = await loadPyodide({ indexURL: PYODIDE });
   py.runPython(HARNESS);
   return py;
 })();
