@@ -367,7 +367,7 @@ function MatchView({ id, lang, setLang, initialOpp, onAgain, onHome }: {
         </section>
       </div>
 
-      {toast && <div className="toast">{toast}</div>}
+      {toast && st.status === 'live' && <div className="toast">{toast}</div>}
       {lost && st.status === 'live' && <div className="toast warn">Reconnecting…</div>}
 
       {st.status === 'live' && countdown > 0 && (
