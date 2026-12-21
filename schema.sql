@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  match_id TEXT NOT NULL,
+  cid TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  country TEXT NOT NULL,
+  opp_country TEXT,
+  opp_kind TEXT NOT NULL,
+  problems TEXT NOT NULL,
+  solves TEXT NOT NULL,
+  n_solved INTEGER NOT NULL,
+  result TEXT NOT NULL,
+  counted INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS runs_cid ON runs(cid, created_at);
+CREATE INDEX IF NOT EXISTS runs_ip ON runs(ip_hash, created_at);
+CREATE TABLE IF NOT EXISTS countries (
+  country TEXT PRIMARY KEY,
+  points INTEGER NOT NULL DEFAULT 0,
+  games INTEGER NOT NULL DEFAULT 0,
+  wins INTEGER NOT NULL DEFAULT 0,
+  losses INTEGER NOT NULL DEFAULT 0,
+  draws INTEGER NOT NULL DEFAULT 0,
+  solves INTEGER NOT NULL DEFAULT 0
+);

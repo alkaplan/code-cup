@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codecup",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "account_id": "aede12fbf489cc1c29b697c08b9c744e",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "MATCH", "class_name": "Match" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby", "Match"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "codecup", "database_id": "0beb0739-a0d2-4573-9213-716cbb5a5ea2" }],
+  "observability": { "enabled": true }
+}
