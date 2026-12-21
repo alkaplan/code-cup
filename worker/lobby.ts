@@ -13,6 +13,7 @@ interface Waiter {
 
 const SAME_COUNTRY_AFTER_MS = 5_000;
 const RECORDED_AFTER_MS = 10_000;
+const MIN_REPLAY_SOLVE_MS = 20_000;
 
 function botPlan(): (number | null)[] {
   let t = 0;
@@ -110,15 +111,16 @@ export class Lobby extends DurableObject<Env> {
     for (const x of list) {
       if (x.a.matched || now - x.a.joinedAt < RECORDED_AFTER_MS) continue;
       claim(x);
-      const rec = await this.env.DB.prepare(
+      const { results } = await this.env.DB.prepare(
         `SELECT country, problems, solves FROM (
            SELECT country, problems, solves FROM runs
            WHERE cid != ?1 AND n_solved > 0 AND counted = 1
            ORDER BY id DESC LIMIT 500
-         ) ORDER BY (country != ?2) DESC, RANDOM() LIMIT 1`,
+         ) ORDER BY (country != ?2) DESC, RANDOM() LIMIT 20`,
       )
         .bind(x.a.cid, x.a.country)
-        .first<{ country: string; problems: string; solves: string }>();
+        .all<{ country: string; problems: string; solves: string }>();
+      const rec = results.find((r) => (JSON.parse(r.solves) as (number | null)[]).every((t) => t === null || t >= MIN_REPLAY_SOLVE_MS));
       const me: InitPlayer = { kind: 'human', cid: x.a.cid, country: x.a.country, ip: x.a.ip };
       if (rec) {
         await this.startMatch(
