@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from './index';
-import { pickProblems, MATCH_MS } from '../shared/problems';
-import type { InitPlayer } from './match';
+import { BY_ID, pickQuestions, MATCH_MS, ROUND_TIERS, ROUNDS } from './questions';
+import type { InitPlayer, Planned } from './match';
 
 interface Waiter {
   cid: string;
@@ -11,16 +11,26 @@ interface Waiter {
   matched?: boolean;
 }
 
-const SAME_COUNTRY_AFTER_MS = 5_000;
-const RECORDED_AFTER_MS = 10_000;
-const MIN_REPLAY_SOLVE_MS = 20_000;
+const SAME_COUNTRY_AFTER_MS = 2_500;
+const RECORDED_AFTER_MS = 5_000;
+const MIN_REPLAY_ANSWER_MS = 1_200;
 
-function botPlan(): (number | null)[] {
-  let t = 0;
-  return [1, 2, 3].map((tier) => {
-    t += [35_000, 60_000, 90_000][tier - 1] + Math.random() * tier * 45_000;
-    return t < MATCH_MS ? Math.round(t) : null;
-  });
+function botPlan(): Planned[] {
+  return ROUND_TIERS.map((tier) => ({
+    t: Math.round(1_800 + tier * 400 + Math.random() * 4_000),
+    c: Math.random() < [0.85, 0.7, 0.55][tier - 1],
+  }));
+}
+
+function plausible(raw: string): (Planned | null)[] | null {
+  try {
+    const plan = JSON.parse(raw) as unknown;
+    if (!Array.isArray(plan) || plan.length !== ROUNDS) return null;
+    const ok = plan.every((x) => x === null || (typeof x === 'object' && typeof x.t === 'number' && x.t >= MIN_REPLAY_ANSWER_MS));
+    return ok ? (plan as (Planned | null)[]) : null;
+  } catch {
+    return null;
+  }
 }
 
 export class Lobby extends DurableObject<Env> {
@@ -120,11 +130,13 @@ export class Lobby extends DurableObject<Env> {
       )
         .bind(x.a.cid, x.a.country)
         .all<{ country: string; problems: string; solves: string }>();
-      const rec = results.find((r) => (JSON.parse(r.solves) as (number | null)[]).every((t) => t === null || t >= MIN_REPLAY_SOLVE_MS));
+      const rec = results
+        .map((r) => ({ ...r, plan: plausible(r.solves) }))
+        .find((r) => r.plan && (JSON.parse(r.problems) as string[]).every((id) => BY_ID.has(id)));
       const me: InitPlayer = { kind: 'human', cid: x.a.cid, country: x.a.country, ip: x.a.ip };
       if (rec) {
         await this.startMatch(
-          [me, { kind: 'recorded', country: rec.country, plan: JSON.parse(rec.solves) }],
+          [me, { kind: 'recorded', country: rec.country, plan: rec.plan! }],
           [x.ws],
           JSON.parse(rec.problems),
         );
@@ -134,7 +146,7 @@ export class Lobby extends DurableObject<Env> {
     }
   }
 
-  private async startMatch(players: InitPlayer[], sockets: WebSocket[], problems = pickProblems()) {
+  private async startMatch(players: InitPlayer[], sockets: WebSocket[], problems = pickQuestions()) {
     const id = crypto.randomUUID();
     const stub = this.env.MATCH.get(this.env.MATCH.idFromName(id));
     await stub.init(id, problems, players);
