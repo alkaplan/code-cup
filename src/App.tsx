@@ -4,7 +4,8 @@ import { countryName, flag } from './countries';
 import Editor from './Editor';
 import { call, fmt, runCode, starter, warm, type Lang, type RunResult } from './runner';
 
-type Kind = 'human' | 'recorded' | 'none';
+type Kind = 'human' | 'recorded' | 'bot' | 'none';
+const oppFlag = (o: { kind: Kind; country: string }) => (o.kind === 'bot' ? '🤖' : o.kind === 'none' ? '' : flag(o.country));
 interface MatchState {
   now: number;
   problems: string[];
@@ -195,6 +196,7 @@ function Dots({ solves }: { solves: (number | null)[] }) {
 
 function oppLabel(o: { kind: Kind; country: string }) {
   if (o.kind === 'none') return 'Solo run';
+  if (o.kind === 'bot') return 'Bot';
   const who = `Stranger from ${countryName(o.country)}`;
   return o.kind === 'recorded' ? `${who} (recorded)` : who;
 }
@@ -257,7 +259,7 @@ function MatchView({ id, lang, setLang, initialOpp, onAgain, onHome }: {
   const oppSolved = opp.solves.filter((x) => x !== null).length;
   useEffect(() => {
     if (oppSolved > prevOpp.current && st?.status === 'live') {
-      setToast(`${initialOpp.kind === 'none' ? '' : flag(opp.country) + ' '}Stranger solved ${oppSolved} of 3`);
+      setToast(`${initialOpp.kind === 'bot' ? '🤖 Bot' : flag(opp.country) + ' Stranger'} solved ${oppSolved} of 3`);
       const t = setTimeout(() => setToast(''), 2500);
       prevOpp.current = oppSolved;
       return () => clearTimeout(t);
@@ -319,7 +321,7 @@ function MatchView({ id, lang, setLang, initialOpp, onAgain, onHome }: {
         <div className="side right">
           <Dots solves={opp.solves} />
           <span className="who">{oppLabel(initialOpp)}{opp.away && st.status === 'live' ? ' · away' : ''}</span>
-          <span className="flag">{initialOpp.kind === 'none' ? '' : flag(opp.country)}</span>
+          <span className="flag">{oppFlag(initialOpp)}</span>
         </div>
       </div>
 
@@ -425,6 +427,7 @@ function Result({ st, opp, myCount, oppCount, onAgain, onHome }: {
   const share = async () => {
     const where = `${flag(opp.country)} ${countryName(opp.country)}`;
     const text =
+      opp.kind === 'bot' ? `I ${r === 'win' ? 'beat' : r === 'loss' ? 'lost to' : 'tied'} the Code Cup bot ${myCount}–${oppCount}.` :
       r === 'win' ? `I beat a stranger from ${where} ${myCount}–${oppCount} at coding.` :
       r === 'loss' ? `A stranger from ${where} beat me ${oppCount}–${myCount} at coding.` :
       `I solved ${myCount} of 3 for ${flag(st.me.country)} ${countryName(st.me.country)}.`;
@@ -440,7 +443,7 @@ function Result({ st, opp, myCount, oppCount, onAgain, onHome }: {
           <div className="score">
             <span>{flag(st.me.country)} {myCount}</span>
             <span className="muted">–</span>
-            <span>{oppCount} {flag(opp.country)}</span>
+            <span>{oppCount} {oppFlag(opp)}</span>
           </div>
         )}
         {r === 'solo' && <div className="score"><span>{myCount} of 3</span></div>}

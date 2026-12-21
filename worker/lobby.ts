@@ -12,7 +12,15 @@ interface Waiter {
 }
 
 const SAME_COUNTRY_AFTER_MS = 5_000;
-const RECORDED_AFTER_MS = 12_000;
+const RECORDED_AFTER_MS = 10_000;
+
+function botPlan(): (number | null)[] {
+  let t = 0;
+  return [1, 2, 3].map((tier) => {
+    t += [35_000, 60_000, 90_000][tier - 1] + Math.random() * tier * 45_000;
+    return t < MATCH_MS ? Math.round(t) : null;
+  });
+}
 
 export class Lobby extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
@@ -119,7 +127,7 @@ export class Lobby extends DurableObject<Env> {
           JSON.parse(rec.problems),
         );
       } else {
-        await this.startMatch([me, { kind: 'none', country: '' }], [x.ws]);
+        await this.startMatch([me, { kind: 'bot', country: '', plan: botPlan() }], [x.ws]);
       }
     }
   }

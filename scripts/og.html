@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;background:#0e1116;color:#e8eaed;font-family:-apple-system,'Inter','Helvetica Neue',Arial,sans-serif;display:flex;padding:72px 80px;gap:56px;overflow:hidden}
+.l{flex:1;display:flex;flex-direction:column}
+.brand{font-size:28px;font-weight:700;color:#9aa0a6;letter-spacing:.5px}
+h1{font-size:76px;line-height:1.04;font-weight:800;margin-top:46px;letter-spacing:-1.5px}
+p{font-size:28px;color:#9aa0a6;margin-top:26px;line-height:1.35}
+.cta{margin-top:auto;display:flex;align-items:center;gap:18px;font-size:26px;color:#9aa0a6}
+.btn{background:#3ddc84;color:#0e1116;font-weight:800;padding:14px 34px;border-radius:14px;font-size:30px}
+.r{width:430px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.vs{display:flex;align-items:center;justify-content:space-between;background:#161b22;border:1px solid #262c36;border-radius:20px;padding:22px 28px}
+.side{display:flex;align-items:center;gap:14px;font:700 40px ui-monospace,'DejaVu Sans Mono',monospace}
+.f{font-size:54px;font-family:'Noto Color Emoji'}
+.dots{display:flex;gap:7px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #3a414c}.dots i.on{background:#3ddc84;border-color:#3ddc84}
+.timer{font:700 30px ui-monospace,'DejaVu Sans Mono',monospace;color:#9aa0a6}
+pre{background:#1e232b;border:1px solid #262c36;border-radius:20px;padding:24px 28px;font:22px/1.55 ui-monospace,'DejaVu Sans Mono',monospace;color:#c9d1d9}
+.k{color:#c678dd}.fn{color:#61afef}.n{color:#d19a66}.ok{color:#3ddc84;font-size:20px;margin-top:12px;display:block}
+</style></head><body>
+<div class="l">
+  <div class="brand">Code Cup</div>
+  <h1>Which country codes best?</h1>
+  <p>Race a stranger from another country on 3 easy coding problems.</p>
+  <div class="cta"><span class="btn">Play</span><span>Python or JavaScript · no signup</span></div>
+</div>
+<div class="r">
+  <div class="vs">
+    <div class="side"><span class="f">🇧🇷</span><span class="dots"><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div class="timer">2:41</div>
+    <div class="side"><span class="dots"><i class="on"></i><i></i><i></i></span><span class="f">🇯🇵</span></div>
+  </div>
+  <pre><span class="k">def</span> <span class="fn">is_palindrome</span>(s):
+    s = s.lower()
+    <span class="k">return</span> s == s[::<span class="n">-1</span>]
+<span class="ok">✓ All tests pass</span></pre>
+</div>
+</body></html>

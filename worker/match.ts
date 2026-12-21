@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { Env } from './index';
 import { MATCH_MS, PROBLEMS_PER_MATCH } from '../shared/problems';
 
-export type Kind = 'human' | 'recorded' | 'none';
+export type Kind = 'human' | 'recorded' | 'bot' | 'none';
 export interface InitPlayer {
   kind: Kind;
   country: string;
@@ -129,7 +129,7 @@ export class Match extends DurableObject<Env> {
     let changed = false;
 
     for (const p of s.players) {
-      if (p.kind !== 'recorded' || !p.plan) continue;
+      if (!p.plan) continue;
       p.plan.forEach((t, i) => {
         if (t !== null && t <= elapsed && p.solves[i] === null) {
           p.solves[i] = t;
